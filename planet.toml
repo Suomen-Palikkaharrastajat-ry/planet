@@ -103,6 +103,10 @@ include_keywords= ["lego"]
 # title = "Brick Experiment Channel"
 url = "https://www.youtube.com/feeds/videos.xml?channel_id=UClsFdM0HzTdF1JYoraQ0aUw"
 
+[[feeds]]
+# title = "Sloth's Brick Town"
+url = "https://www.youtube.com/feeds/videos.xml?channel_id=UC1123jzSAo1sjMQnrjcJ0fQ"
+
 # en
 
 [[feeds]]
