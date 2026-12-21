@@ -6,6 +6,7 @@ module View exposing (view)
 
 -}
 
+import Component.Alert as Alert
 import Component.Button as Button
 import Component.Form as Form
 import Component.Layout as Layout
@@ -24,7 +25,7 @@ import Tailwind as Tw exposing (classes)
 import Tailwind.Breakpoints as Bp
 import Tailwind.Theme as Th
 import TailwindExtra as TwEx
-import Types exposing (MonthGroup, Msg(..), ViewMode(..), ViewModel)
+import Types exposing (ImageConsent(..), MonthGroup, Msg(..), ViewMode(..), ViewModel)
 import UiStrings
 
 
@@ -61,18 +62,19 @@ view model =
                         [ Attr.id "main-content"
                         , Attr.class "flex-1 max-w-5xl mx-auto w-full px-4 py-6"
                         ]
-                        [ Html.Keyed.node "div"
+                        [ renderImageConsentBanner lang model.imageConsent
+                        , Html.Keyed.node "div"
                             []
                             (List.map
-                                (\group -> ( group.monthId, renderMonthSection lang model.viewMode group ))
+                                (\group -> ( group.monthId, renderMonthSection lang model.viewMode model.imageConsent group ))
                                 model.visibleGroups
                             )
                         ]
                     , -- Feed filter navigation
-                      renderFeedFilterNav lang model.selectedFeedTypes model.searchText model.viewMode
+                      renderFeedFilterNav lang model.selectedFeedTypes model.searchText model.viewMode model.imageConsent
                     ]
             , aboveFooter = []
-            , footer = Just { topMargin = False, extra = footerExtra lang model.contactEmail model.generatedAt model.currentGroup }
+            , footer = Just { topMargin = False, extra = footerExtra lang model.contactEmail model.generatedAt model.currentGroup model.imageConsent }
             , scrollToTop =
                 Just
                     { visible = model.scrollY > 200
@@ -85,10 +87,76 @@ view model =
         )
 
 
-{-| Lines under the footer's disclaimer: reporting, build time and OPML export.
+{-| Banner requesting explicit consent before loading external third-party images.
 -}
-footerExtra : Lang -> String -> String -> String -> List (Html Msg)
-footerExtra lang contactEmail timestamp currentGroup =
+renderImageConsentBanner : Lang -> ImageConsent -> Html Msg
+renderImageConsentBanner lang consent =
+    case consent of
+        ConsentPending ->
+            div [ classes [ Tw.mb Th.s6 ] ]
+                [ Alert.view
+                    { alertType = Alert.Info
+                    , title = Just (I18n.translate lang I18n.ImageConsentTitle)
+                    , body =
+                        [ p [] [ text (I18n.translate lang I18n.ImageConsentText) ]
+                        , div [ classes [ Tw.flex, Tw.flex_wrap, Tw.gap Th.s2, Tw.mt Th.s3 ] ]
+                            [ Button.new
+                                { label = I18n.translate lang I18n.ImageConsentAccept
+                                , onClick = SetImageConsent ConsentAccepted
+                                }
+                                |> Button.withVariant Button.Primary
+                                |> Button.withSize Button.Small
+                                |> Button.toHtml
+                            , Button.new
+                                { label = I18n.translate lang I18n.ImageConsentReject
+                                , onClick = SetImageConsent ConsentRejected
+                                }
+                                |> Button.withVariant Button.Ghost
+                                |> Button.withSize Button.Small
+                                |> Button.toHtml
+                            ]
+                        ]
+                    , onDismiss = Nothing
+                    , customIcon = Nothing
+                    }
+                ]
+
+        ConsentAccepted ->
+            text ""
+
+        ConsentRejected ->
+            text ""
+
+
+{-| Sidebar/drawer toggle allowing visitors to allow or revoke external image loading at any time.
+-}
+renderImageConsentControl : Lang -> ImageConsent -> Html Msg
+renderImageConsentControl lang consent =
+    let
+        ( label, nextConsent, icon ) =
+            case consent of
+                ConsentAccepted ->
+                    ( I18n.translate lang I18n.ImageConsentRevoke, ConsentRejected, FeatherIcons.eyeOff )
+
+                ConsentRejected ->
+                    ( I18n.translate lang I18n.ImageConsentAllow, ConsentAccepted, FeatherIcons.image )
+
+                ConsentPending ->
+                    ( I18n.translate lang I18n.ImageConsentAllow, ConsentAccepted, FeatherIcons.image )
+    in
+    div [ classes [ Tw.mb Th.s4 ] ]
+        [ Button.new { label = label, onClick = SetImageConsent nextConsent }
+            |> Button.withVariant Button.Ghost
+            |> Button.withSize Button.Small
+            |> Button.withIcon icon
+            |> Button.toHtml
+        ]
+
+
+{-| Lines under the footer's disclaimer: reporting, build time, OPML export, and image consent toggle.
+-}
+footerExtra : Lang -> String -> String -> String -> ImageConsent -> List (Html Msg)
+footerExtra lang contactEmail timestamp currentGroup imageConsent =
     let
         linkClasses =
             classes
@@ -98,6 +166,17 @@ footerExtra lang contactEmail timestamp currentGroup =
                 , Bp.withVariant "motion-safe" [ Tw.transition_colors ]
                 , Bp.focus_visible [ Tw.outline_none, Tw.ring_2, TwEx.ring_brand_yellow ]
                 ]
+
+        consentAction =
+            case imageConsent of
+                ConsentAccepted ->
+                    ( I18n.translate lang I18n.ImageConsentRevoke, ConsentRejected )
+
+                ConsentRejected ->
+                    ( I18n.translate lang I18n.ImageConsentAllow, ConsentAccepted )
+
+                ConsentPending ->
+                    ( I18n.translate lang I18n.ImageConsentAllow, ConsentAccepted )
     in
     [ Html.p []
         [ Html.a
@@ -112,6 +191,20 @@ footerExtra lang contactEmail timestamp currentGroup =
             , Attr.download ""
             ]
             [ Html.text (I18n.translate lang I18n.DownloadOpml) ]
+        , Html.text " | "
+        , Html.button
+            [ Events.onClick (SetImageConsent (Tuple.second consentAction))
+            , Attr.type_ "button"
+            , classes
+                [ TwEx.text_white_80
+                , Bp.hover [ Tw.text_simple Th.white ]
+                , Tw.underline
+                , Tw.cursor_pointer
+                , Bp.withVariant "motion-safe" [ Tw.transition_colors ]
+                , Bp.focus_visible [ Tw.outline_none, Tw.ring_2, TwEx.ring_brand_yellow ]
+                ]
+            ]
+            [ Html.text (Tuple.first consentAction) ]
         ]
     ]
 
@@ -183,8 +276,8 @@ renderTimelineNav lang groups =
         ]
 
 
-renderFeedFilterNav : Lang -> List FeedType -> String -> ViewMode -> Html Msg
-renderFeedFilterNav lang selectedFeedTypes searchText viewMode =
+renderFeedFilterNav : Lang -> List FeedType -> String -> ViewMode -> ImageConsent -> Html Msg
+renderFeedFilterNav lang selectedFeedTypes searchText viewMode imageConsent =
     let
         searchField =
             Form.defaultField "desktop-search-input" (I18n.translate lang I18n.Search)
@@ -257,6 +350,7 @@ renderFeedFilterNav lang selectedFeedTypes searchText viewMode =
                 , span [] [ text (I18n.translate lang I18n.DescriptionsText) ]
                 ]
             ]
+        , renderImageConsentControl lang imageConsent
         ]
 
 
@@ -341,6 +435,7 @@ mobileSidebarContent model =
                 , span [] [ text (I18n.translate model.lang I18n.DescriptionsText) ]
                 ]
             ]
+        , renderImageConsentControl model.lang model.imageConsent
         ]
     , nav [ Attr.class "p-4 border-t border-gray-200" ]
         [ h2 [ Attr.class "sr-only" ] [ text (I18n.translate model.lang I18n.Timeline) ]
@@ -376,8 +471,8 @@ feedTypeToString lang feedType =
             I18n.translate lang I18n.ImageName
 
 
-renderMonthSection : Lang -> ViewMode -> MonthGroup -> Html Msg
-renderMonthSection lang viewMode group =
+renderMonthSection : Lang -> ViewMode -> ImageConsent -> MonthGroup -> Html Msg
+renderMonthSection lang viewMode imageConsent group =
     div
         [ Attr.id group.monthId
         , Attr.class "mb-8"
@@ -388,7 +483,7 @@ renderMonthSection lang viewMode group =
         , Html.Keyed.node "div"
             [ Attr.class "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" ]
             (List.map
-                (\item -> ( item.itemLink, renderCard lang viewMode item ))
+                (\item -> ( item.itemLink, renderCard lang viewMode imageConsent item ))
                 group.items
             )
         ]
@@ -399,22 +494,22 @@ monthSectionScrollMarginTop =
     String.fromInt (Spacing.space16 + Spacing.space4) ++ "px"
 
 
-renderCard : Lang -> ViewMode -> AppItem -> Html Msg
-renderCard lang viewMode item =
+renderCard : Lang -> ViewMode -> ImageConsent -> AppItem -> Html Msg
+renderCard lang viewMode imageConsent item =
     case viewMode of
         Full ->
-            renderFullCard lang item
+            renderFullCard lang imageConsent item
 
         Thumbnail ->
-            renderThumbnailCard lang item
+            renderThumbnailCard lang imageConsent item
 
 
-renderFullCard : Lang -> AppItem -> Html Msg
-renderFullCard lang item =
+renderFullCard : Lang -> ImageConsent -> AppItem -> Html Msg
+renderFullCard lang imageConsent item =
     div [ Attr.class "card-hover bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow" ]
-        [ -- Card image
-          case item.itemThumbnail of
-            Just url ->
+        [ -- Card image (external images are only loaded after explicit user consent)
+          case ( imageConsent, item.itemThumbnail ) of
+            ( ConsentAccepted, Just url ) ->
                 div [ Attr.class "aspect-[4/3] bg-gray-50" ]
                     [ a [ Attr.href item.itemLink, Attr.target "_blank", Attr.rel "noopener noreferrer", Attr.attribute "aria-label" (item.itemTitle ++ I18n.translate lang I18n.OpenInNewWindow) ]
                         [ img
@@ -435,7 +530,7 @@ renderFullCard lang item =
                         ]
                     ]
 
-            Nothing ->
+            _ ->
                 div [ Attr.class "aspect-[4/3] bg-gray-50 flex items-center justify-center" ]
                     [ span
                         [ Attr.class "text-gray-400"
@@ -497,12 +592,12 @@ renderFullCard lang item =
         ]
 
 
-renderThumbnailCard : Lang -> AppItem -> Html Msg
-renderThumbnailCard lang item =
+renderThumbnailCard : Lang -> ImageConsent -> AppItem -> Html Msg
+renderThumbnailCard lang imageConsent item =
     div [ Attr.class "bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow" ]
-        [ -- Card image only
-          case item.itemThumbnail of
-            Just url ->
+        [ -- Card image only (external images are only loaded after explicit user consent)
+          case ( imageConsent, item.itemThumbnail ) of
+            ( ConsentAccepted, Just url ) ->
                 div [ Attr.class "aspect-[4/3] bg-gray-50" ]
                     [ a [ Attr.href item.itemLink, Attr.target "_blank", Attr.rel "noopener noreferrer", Attr.attribute "aria-label" (item.itemTitle ++ I18n.translate lang I18n.OpenInNewWindow) ]
                         [ img
@@ -523,7 +618,7 @@ renderThumbnailCard lang item =
                         ]
                     ]
 
-            Nothing ->
+            _ ->
                 div [ Attr.class "aspect-[4/3] bg-gray-50 flex items-center justify-center" ]
                     [ a [ Attr.href item.itemLink, Attr.target "_blank", Attr.rel "noopener noreferrer", Attr.attribute "aria-label" (item.itemTitle ++ I18n.translate lang I18n.OpenInNewWindow) ]
                         [ span

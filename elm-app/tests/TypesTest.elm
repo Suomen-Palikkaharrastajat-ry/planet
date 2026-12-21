@@ -9,7 +9,7 @@ import Lang exposing (Lang(..))
 import RemoteData
 import Test exposing (Test, describe, test)
 import TestSite
-import Types exposing (Model, MonthGroup, Msg(..), ViewMode(..))
+import Types exposing (ImageConsent(..), Model, MonthGroup, Msg(..), ViewMode(..))
 
 
 suite : Test
@@ -35,6 +35,7 @@ suite =
                             , site = TestSite.site Lang.Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentPending
                             }
                     in
                     Expect.equal model.generatedAt "2026-01-09"

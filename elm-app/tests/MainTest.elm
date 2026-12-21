@@ -6,11 +6,12 @@ module MainTest exposing (suite)
 import Data exposing (FeedType(..), allAppItems, defaultGroup)
 import Expect
 import Lang exposing (Lang(..))
-import Main exposing (addAsterisks, canonicalGroupPath, groupFromPath)
+import Main exposing (addAsterisks, canonicalGroupPath, canonicalUrlWithQuery, feedTypesFromQuery, groupFromPath, imageConsentToString, parseImageConsent, viewModeFromQuery)
 import RemoteData
 import Test exposing (Test, describe, test)
 import TestSite
-import Types exposing (Model, Msg(..))
+import Types exposing (ImageConsent(..), Model, Msg(..), ViewMode(..))
+import Url
 
 
 {-| Create a test model for testing
@@ -32,6 +33,7 @@ createTestModel =
     , site = TestSite.site Fi
     , contactEmail = "toimisto@example.org"
     , currentGroup = "fi"
+    , imageConsent = ConsentPending
     }
 
 
@@ -65,6 +67,41 @@ suite =
             , test "canonicalGroupPath normalizes missing trailing slash" <|
                 \_ ->
                     Expect.equal "/fi/" (canonicalGroupPath "/fi")
+            , test "canonicalUrlWithQuery preserves query and fragment across root redirect" <|
+                \_ ->
+                    let
+                        sampleUrl : Url.Url
+                        sampleUrl =
+                            { protocol = Url.Https
+                            , host = "linkit.palikkaharrastajat.fi"
+                            , port_ = Nothing
+                            , path = "/"
+                            , query = Just "type=youtube&view=thumbnail"
+                            , fragment = Just "top"
+                            }
+                    in
+                    Expect.equal ("/" ++ defaultGroup ++ "/?type=youtube&view=thumbnail#top") (canonicalUrlWithQuery sampleUrl)
+            ]
+        , describe "query string filtering"
+            [ test "feedTypesFromQuery parses single feed type" <|
+                \_ ->
+                    Expect.equal (Just [ YouTube ]) (feedTypesFromQuery (Just "type=youtube"))
+            , test "feedTypesFromQuery parses comma-separated and aliased types without duplicates" <|
+                \_ ->
+                    Expect.equal (Just [ Feed, Image, YouTube ]) (feedTypesFromQuery (Just "types=news,microfilm,tv,feed"))
+            , test "feedTypesFromQuery returns Nothing when absent or unrecognized" <|
+                \_ ->
+                    Expect.equal ( Nothing, Nothing )
+                        ( feedTypesFromQuery Nothing
+                        , feedTypesFromQuery (Just "lang=fi&type=unknown")
+                        )
+            , test "viewModeFromQuery parses thumbnail and full modes" <|
+                \_ ->
+                    Expect.equal ( Just Thumbnail, Just Full, Nothing )
+                        ( viewModeFromQuery (Just "type=image&view=thumbnail")
+                        , viewModeFromQuery (Just "view=full")
+                        , viewModeFromQuery (Just "type=feed")
+                        )
             ]
         , describe "init"
             [ test "initializes model with items and timestamp" <|
@@ -121,6 +158,27 @@ suite =
                             Main.update ToggleSidebar initialModel
                     in
                     Expect.equal updatedModel.isSidebarVisible True
+            , test "SetImageConsent updates imageConsent state" <|
+                \_ ->
+                    let
+                        ( accepted, _ ) =
+                            Main.update (SetImageConsent ConsentAccepted) createTestModel
+
+                        ( rejected, _ ) =
+                            Main.update (SetImageConsent ConsentRejected) accepted
+                    in
+                    Expect.equal ( ConsentAccepted, ConsentRejected ) ( accepted.imageConsent, rejected.imageConsent )
+            ]
+        , describe "image consent serialization"
+            [ test "parseImageConsent defaults to pending and accepts current + legacy values" <|
+                \_ ->
+                    Expect.equal
+                        [ ConsentPending, ConsentAccepted, ConsentAccepted, ConsentRejected, ConsentRejected ]
+                        (List.map parseImageConsent [ "", "accepted", "true", "rejected", "false" ])
+            , test "imageConsentToString round-trips" <|
+                \_ ->
+                    Expect.equal [ "accepted", "rejected", "" ]
+                        (List.map imageConsentToString [ ConsentAccepted, ConsentRejected, ConsentPending ])
             ]
         , describe "subscriptions"
             [ test "returns subscriptions for ports" <|

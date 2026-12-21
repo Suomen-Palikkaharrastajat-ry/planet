@@ -43,12 +43,19 @@ const savedViewMode = localStorage.getItem('palikkalinkit-viewMode') || 'Full'
 // Load saved selected feed types from localStorage
 const savedSelectedFeedTypes = localStorage.getItem('palikkalinkit-selectedFeedTypes') || '["Feed","YouTube","Image"]'
 
+// Load saved external-image consent (falling back to legacy `planet_consent` key)
+const savedImageConsent =
+  localStorage.getItem('palikkalinkit-imageConsent') ||
+  localStorage.getItem('planet_consent') ||
+  ''
+
 const app = Elm.Main.init({
   node: document.getElementById('app'),
   flags: {
     timestamp: formattedDate,
     viewMode: savedViewMode,
     selectedFeedTypes: savedSelectedFeedTypes,
+    imageConsent: savedImageConsent,
     siteConfig,
     requestedLang: requestedLang(siteConfig),
   },
@@ -65,6 +72,16 @@ app.ports.saveViewMode.subscribe(function (viewMode) {
 // Handle saving selected feed types to localStorage
 app.ports.saveSelectedFeedTypes.subscribe(function (selectedFeedTypes) {
   localStorage.setItem('palikkalinkit-selectedFeedTypes', selectedFeedTypes)
+})
+
+// Handle saving external-image consent to localStorage
+app.ports.saveImageConsent.subscribe(function (consent) {
+  if (consent) {
+    localStorage.setItem('palikkalinkit-imageConsent', consent)
+  } else {
+    localStorage.removeItem('palikkalinkit-imageConsent')
+  }
+  localStorage.removeItem('planet_consent')
 })
 
 // Load search index and set up lunr

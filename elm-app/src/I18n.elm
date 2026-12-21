@@ -32,6 +32,12 @@ type MsgKey
     | OpenInNewWindow
     | NavigateTo
     | ReportInappropriateContent
+    | ImageConsentTitle
+    | ImageConsentText
+    | ImageConsentAccept
+    | ImageConsentReject
+    | ImageConsentRevoke
+    | ImageConsentAllow
 
 
 {-| Translate a key to the given language
@@ -98,6 +104,24 @@ translate lang key =
                 ReportInappropriateContent ->
                     "Ilmoita asiattomasta sisällöstä."
 
+                ImageConsentTitle ->
+                    "Evästeasetukset"
+
+                ImageConsentText ->
+                    "Tämä sivu käyttää ulkoisia kuvia, jotka voivat seurata sinua. Sallitko niiden lataamisen?"
+
+                ImageConsentAccept ->
+                    "Hyväksyn"
+
+                ImageConsentReject ->
+                    "Kiellä"
+
+                ImageConsentRevoke ->
+                    "Peruuta kuvien latauslupa"
+
+                ImageConsentAllow ->
+                    "Salli ulkoiset kuvat"
+
         En ->
             case key of
                 UndatedItems ->
@@ -156,6 +180,24 @@ translate lang key =
 
                 ReportInappropriateContent ->
                     "Report inappropriate content."
+
+                ImageConsentTitle ->
+                    "Cookie Consent"
+
+                ImageConsentText ->
+                    "This site uses external images that may track you. Do you agree to load them?"
+
+                ImageConsentAccept ->
+                    "I Agree"
+
+                ImageConsentReject ->
+                    "Reject"
+
+                ImageConsentRevoke ->
+                    "Revoke image consent"
+
+                ImageConsentAllow ->
+                    "Allow external images"
 
 
 {-| Lower-case month name for a month number (1–12), as used in the timeline

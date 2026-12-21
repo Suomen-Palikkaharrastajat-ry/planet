@@ -1,4 +1,17 @@
-module Main exposing (addAsterisks, canonicalGroupPath, groupFromPath, init, main, subscriptions, update)
+module Main exposing
+    ( addAsterisks
+    , canonicalGroupPath
+    , canonicalUrlWithQuery
+    , feedTypesFromQuery
+    , groupFromPath
+    , imageConsentToString
+    , init
+    , main
+    , parseImageConsent
+    , subscriptions
+    , update
+    , viewModeFromQuery
+    )
 
 {-| Main entry point for the Palikkalinkit application
 
@@ -26,7 +39,7 @@ import Process
 import RemoteData
 import SiteSettings
 import Task
-import Types exposing (Model, Msg(..), SearchItem, ViewMode(..), ViewModel)
+import Types exposing (ImageConsent(..), Model, Msg(..), SearchItem, ViewMode(..), ViewModel)
 import Url
 import View
 
@@ -37,9 +50,48 @@ type alias Flags =
     { timestamp : String
     , viewMode : String
     , selectedFeedTypes : String
+    , imageConsent : String
     , siteConfig : Decode.Value
     , requestedLang : Maybe String
     }
+
+
+{-| Parse saved external-image consent string to ImageConsent.
+Supports both the new string values (`accepted` / `rejected`) and legacy
+`planet_consent` values (`true` / `false`). Anything else defaults to pending.
+-}
+parseImageConsent : String -> ImageConsent
+parseImageConsent str =
+    case String.toLower (String.trim str) of
+        "accepted" ->
+            ConsentAccepted
+
+        "true" ->
+            ConsentAccepted
+
+        "rejected" ->
+            ConsentRejected
+
+        "false" ->
+            ConsentRejected
+
+        _ ->
+            ConsentPending
+
+
+{-| Convert ImageConsent to string for localStorage persistence.
+-}
+imageConsentToString : ImageConsent -> String
+imageConsentToString consent =
+    case consent of
+        ConsentAccepted ->
+            "accepted"
+
+        ConsentRejected ->
+            "rejected"
+
+        ConsentPending ->
+            ""
 
 
 {-| Parse view mode string to ViewMode, defaulting to Full
@@ -104,6 +156,183 @@ encodeSelectedFeedTypes feedTypes =
         |> List.map feedTypeToString
         |> Encode.list Encode.string
         |> Encode.encode 0
+
+
+{-| Parse a single query parameter value into a FeedType, if recognized.
+-}
+parseQueryFeedType : String -> Maybe FeedType
+parseQueryFeedType raw =
+    case String.toLower (String.trim raw) of
+        "feed" ->
+            Just Feed
+
+        "feeds" ->
+            Just Feed
+
+        "blog" ->
+            Just Feed
+
+        "blogs" ->
+            Just Feed
+
+        "news" ->
+            Just Feed
+
+        "rss" ->
+            Just Feed
+
+        "atom" ->
+            Just Feed
+
+        "youtube" ->
+            Just YouTube
+
+        "video" ->
+            Just YouTube
+
+        "videos" ->
+            Just YouTube
+
+        "tv" ->
+            Just YouTube
+
+        "image" ->
+            Just Image
+
+        "images" ->
+            Just Image
+
+        "photo" ->
+            Just Image
+
+        "photos" ->
+            Just Image
+
+        "gallery" ->
+            Just Image
+
+        "flickr" ->
+            Just Image
+
+        "microfilm" ->
+            Just Image
+
+        _ ->
+            Nothing
+
+
+{-| Split a URL query string into decoded (key, value) pairs.
+-}
+parseQueryPairs : Maybe String -> List ( String, String )
+parseQueryPairs maybeQuery =
+    case maybeQuery of
+        Nothing ->
+            []
+
+        Just query ->
+            query
+                |> String.split "&"
+                |> List.filterMap
+                    (\segment ->
+                        case String.split "=" segment of
+                            key :: rest ->
+                                let
+                                    decodedKey : String
+                                    decodedKey =
+                                        key
+                                            |> Url.percentDecode
+                                            |> Maybe.withDefault key
+                                            |> String.toLower
+
+                                    rawVal : String
+                                    rawVal =
+                                        String.join "=" rest
+
+                                    decodedVal : String
+                                    decodedVal =
+                                        rawVal
+                                            |> Url.percentDecode
+                                            |> Maybe.withDefault rawVal
+                                in
+                                if String.isEmpty decodedKey then
+                                    Nothing
+
+                                else
+                                    Just ( decodedKey, decodedVal )
+
+                            [] ->
+                                Nothing
+                    )
+
+
+{-| Append unique elements in order.
+-}
+dedupeFeedTypes : List FeedType -> List FeedType
+dedupeFeedTypes types =
+    List.foldl
+        (\t acc ->
+            if List.member t acc then
+                acc
+
+            else
+                acc ++ [ t ]
+        )
+        []
+        types
+
+
+{-| Extract explicit feed type filter(s) from URL query (`?type=youtube`, `?types=feed,image`).
+Returns `Nothing` when no valid type filter is present so localStorage remains the fallback.
+-}
+feedTypesFromQuery : Maybe String -> Maybe (List FeedType)
+feedTypesFromQuery maybeQuery =
+    let
+        parsed : List FeedType
+        parsed =
+            parseQueryPairs maybeQuery
+                |> List.filter (\( k, _ ) -> k == "type" || k == "types")
+                |> List.concatMap (\( _, v ) -> String.split "," v)
+                |> List.filterMap parseQueryFeedType
+                |> dedupeFeedTypes
+    in
+    if List.isEmpty parsed then
+        Nothing
+
+    else
+        Just parsed
+
+
+{-| Extract optional view mode override from URL query (`?view=thumbnail` or `?view=full`).
+-}
+viewModeFromQuery : Maybe String -> Maybe ViewMode
+viewModeFromQuery maybeQuery =
+    parseQueryPairs maybeQuery
+        |> List.filter (\( k, _ ) -> k == "view")
+        |> List.filterMap
+            (\( _, v ) ->
+                case String.toLower (String.trim v) of
+                    "thumbnail" ->
+                        Just Thumbnail
+
+                    "thumb" ->
+                        Just Thumbnail
+
+                    "compact" ->
+                        Just Thumbnail
+
+                    "grid" ->
+                        Just Thumbnail
+
+                    "full" ->
+                        Just Full
+
+                    "list" ->
+                        Just Full
+
+                    _ ->
+                        Nothing
+            )
+        |> List.head
 
 
 {-| Decode JSON string to list of FeedType
@@ -190,6 +419,7 @@ modelToViewModel model =
     , currentGroup = model.currentGroup
     , site = model.site
     , contactEmail = model.contactEmail
+    , imageConsent = model.imageConsent
     }
 
 
@@ -217,6 +447,40 @@ isKnownGroup group =
 canonicalGroupPath : String -> String
 canonicalGroupPath path =
     "/" ++ groupFromPath path ++ "/"
+
+
+{-| Build the canonical group URL while preserving any `?query` and `#fragment`.
+-}
+canonicalUrlWithQuery : Url.Url -> String
+canonicalUrlWithQuery url =
+    let
+        queryPart : String
+        queryPart =
+            case url.query of
+                Just q ->
+                    if String.isEmpty q then
+                        ""
+
+                    else
+                        "?" ++ q
+
+                Nothing ->
+                    ""
+
+        fragmentPart : String
+        fragmentPart =
+            case url.fragment of
+                Just f ->
+                    if String.isEmpty f then
+                        ""
+
+                    else
+                        "#" ++ f
+
+                Nothing ->
+                    ""
+    in
+    canonicalGroupPath url.path ++ queryPart ++ fragmentPart
 
 
 
@@ -251,9 +515,13 @@ init flags url navKey =
         model =
             { items = allAppItems
             , generatedAt = flags.timestamp
-            , selectedFeedTypes = decodeSelectedFeedTypes flags.selectedFeedTypes
+            , selectedFeedTypes =
+                feedTypesFromQuery url.query
+                    |> Maybe.withDefault (decodeSelectedFeedTypes flags.selectedFeedTypes)
             , searchText = ""
-            , viewMode = parseViewMode flags.viewMode
+            , viewMode =
+                viewModeFromQuery url.query
+                    |> Maybe.withDefault (parseViewMode flags.viewMode)
             , visibleGroups = []
             , isSidebarVisible = False
             , searchIndex = RemoteData.NotAsked
@@ -267,6 +535,7 @@ init flags url navKey =
                 flags.siteConfig
                     |> Decode.decodeValue (SiteSettings.appDecoder lang (Decode.field "contact_email" Decode.string))
                     |> Result.withDefault ""
+            , imageConsent = parseImageConsent flags.imageConsent
             }
 
         redirectCmd =
@@ -275,7 +544,7 @@ init flags url navKey =
                     canonicalGroupPath url.path
             in
             if url.path /= canonicalPath then
-                Browser.Navigation.replaceUrl navKey canonicalPath
+                Browser.Navigation.replaceUrl navKey (canonicalUrlWithQuery url)
 
             else
                 Cmd.none
@@ -356,6 +625,11 @@ update msg model =
             , Ports.saveViewMode (viewModeToString viewMode)
             )
 
+        SetImageConsent consent ->
+            ( { model | imageConsent = consent }
+            , Ports.saveImageConsent (imageConsentToString consent)
+            )
+
         ToggleSidebar ->
             let
                 newVisible =
@@ -424,17 +698,33 @@ update msg model =
 
                 canonicalPath =
                     canonicalGroupPath url.path
+
+                nextSelectedTypes =
+                    feedTypesFromQuery url.query
+                        |> Maybe.withDefault model.selectedFeedTypes
+
+                nextViewMode =
+                    viewModeFromQuery url.query
+                        |> Maybe.withDefault model.viewMode
+
+                updatedModel =
+                    recalculateVisibleGroups
+                        { model
+                            | currentGroup = newGroup
+                            , selectedFeedTypes = nextSelectedTypes
+                            , viewMode = nextViewMode
+                        }
             in
             if url.path /= canonicalPath then
                 case model.navKey of
                     Just key ->
-                        ( recalculateVisibleGroups { model | currentGroup = newGroup }, Browser.Navigation.replaceUrl key canonicalPath )
+                        ( updatedModel, Browser.Navigation.replaceUrl key (canonicalUrlWithQuery url) )
 
                     Nothing ->
-                        ( recalculateVisibleGroups { model | currentGroup = newGroup }, Cmd.none )
+                        ( updatedModel, Cmd.none )
 
             else
-                ( recalculateVisibleGroups { model | currentGroup = newGroup }, Cmd.none )
+                ( updatedModel, Cmd.none )
 
 
 recalculateVisibleGroups : Model -> Model

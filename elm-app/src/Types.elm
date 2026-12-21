@@ -1,11 +1,8 @@
-module Types exposing
-    ( Model, MonthGroup, Msg(..), ViewMode(..), SearchItem
-    , ViewModel
-    )
+module Types exposing (ImageConsent(..), Model, MonthGroup, Msg(..), SearchItem, ViewMode(..), ViewModel)
 
 {-| Core types for the application
 
-@docs Model, MonthGroup, Msg, ViewMode, SearchItem
+@docs ImageConsent, Model, MonthGroup, Msg, SearchItem, ViewMode, ViewModel
 
 -}
 
@@ -24,6 +21,14 @@ import Url
 type ViewMode
     = Full
     | Thumbnail
+
+
+{-| User consent state for loading third-party external images.
+-}
+type ImageConsent
+    = ConsentPending
+    | ConsentAccepted
+    | ConsentRejected
 
 
 {-| Search item for client-side search
@@ -54,6 +59,7 @@ type alias Model =
     , currentGroup : String
     , site : SiteSettings
     , contactEmail : String
+    , imageConsent : ImageConsent
     }
 
 
@@ -74,6 +80,7 @@ type alias ViewModel =
     , currentGroup : String
     , site : SiteSettings
     , contactEmail : String
+    , imageConsent : ImageConsent
     }
 
 
@@ -94,6 +101,7 @@ type Msg
     | UpdateSearchText String
     | ApplySearch
     | ToggleViewMode ViewMode
+    | SetImageConsent ImageConsent
     | ToggleSidebar
     | OnSearchIndexFetch (Result Http.Error (List SearchItem))
     | OnSearchResults (List Int)

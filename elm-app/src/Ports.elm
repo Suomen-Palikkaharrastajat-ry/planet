@@ -1,4 +1,4 @@
-port module Ports exposing (focusMobileSearch, onScroll, performSearch, reportError, saveSelectedFeedTypes, saveViewMode, scrollToElement, scrollToTop, searchResults, setDocumentLang)
+port module Ports exposing (focusMobileSearch, onScroll, performSearch, reportError, saveImageConsent, saveSelectedFeedTypes, saveViewMode, scrollToElement, scrollToTop, searchResults, setDocumentLang)
 
 {-| Ports for communicating with JavaScript for localStorage persistence, search, and scroll
 -}
@@ -12,6 +12,11 @@ port saveViewMode : String -> Cmd msg
 {-| Send selected feed types to JavaScript to save in localStorage
 -}
 port saveSelectedFeedTypes : String -> Cmd msg
+
+
+{-| Send external image consent state to JavaScript to save in localStorage
+-}
+port saveImageConsent : String -> Cmd msg
 
 
 {-| Send search query to JavaScript for lunr.js search

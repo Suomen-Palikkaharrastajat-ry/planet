@@ -14,7 +14,7 @@ import Test exposing (Test, describe, test)
 import Test.Html.Query as Query
 import Test.Html.Selector as Selector
 import TestSite
-import Types exposing (Model, Msg(..), ViewMode(..), ViewModel)
+import Types exposing (ImageConsent(..), Model, Msg(..), ViewMode(..), ViewModel)
 import View
 
 
@@ -41,6 +41,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -65,6 +66,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -89,6 +91,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -113,6 +116,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -138,6 +142,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
 
                         expected =
@@ -184,6 +189,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -209,6 +215,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "en"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -234,6 +241,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -261,6 +269,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -313,6 +322,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -342,6 +352,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -368,6 +379,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -403,6 +415,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -463,6 +476,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -523,6 +537,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -546,6 +561,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -606,6 +622,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -666,6 +683,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -689,6 +707,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -714,6 +733,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -737,6 +757,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -762,6 +783,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -785,6 +807,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -808,6 +831,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -833,6 +857,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -856,6 +881,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -879,6 +905,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -902,6 +929,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -925,6 +953,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -960,6 +989,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -995,6 +1025,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
 
                         html =
@@ -1043,6 +1074,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
 
                         topModel =
@@ -1083,6 +1115,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -1109,6 +1142,7 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
 
                         thumbModel =
@@ -1154,6 +1188,7 @@ suite =
                             , site = TestSite.site En
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
@@ -1191,11 +1226,156 @@ suite =
                             , site = TestSite.site Fi
                             , contactEmail = "toimisto@example.org"
                             , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
                             }
                     in
                     View.view model
                         |> Query.fromHtml
                         |> Query.hasNot [ Selector.text "In English" ]
+            ]
+        , describe "external image consent"
+            [ test "blocks external <img> tags and shows consent banner while ConsentPending" <|
+                \_ ->
+                    let
+                        itemWithImage : AppItem
+                        itemWithImage =
+                            { itemTitle = "Video with external thumbnail"
+                            , itemLink = "https://youtube.com/watch?v=abc"
+                            , itemDate = Just "2026-01-10"
+                            , itemDescSnippet = Just "Summary"
+                            , itemThumbnail = Just "https://i.ytimg.com/vi/abc/hqdefault.jpg"
+                            , itemSourceTitle = "Brick Channel"
+                            , itemSourceLink = Nothing
+                            , itemType = YouTube
+                            , itemGroup = "fi"
+                            }
+
+                        model : ViewModel
+                        model =
+                            { items = [ itemWithImage ]
+                            , generatedAt = "2026-01-10"
+                            , selectedFeedTypes = [ Feed, YouTube, Image ]
+                            , searchText = ""
+                            , viewMode = Types.Full
+                            , visibleGroups =
+                                [ { monthLabel = "tammikuu 2026"
+                                  , monthId = "m-2026-01"
+                                  , items = [ itemWithImage ]
+                                  }
+                                ]
+                            , isSidebarVisible = False
+                            , searchIndex = RemoteData.NotAsked
+                            , searchedIds = []
+                            , scrollY = 0
+                            , lang = Fi
+                            , site = TestSite.site Fi
+                            , contactEmail = "toimisto@example.org"
+                            , currentGroup = "fi"
+                            , imageConsent = ConsentPending
+                            }
+                    in
+                    View.view model
+                        |> Query.fromHtml
+                        |> Expect.all
+                            [ Query.has [ Selector.text "Evästeasetukset" ]
+                            , Query.has [ Selector.text "Hyväksyn" ]
+                            , Query.has [ Selector.text "Kiellä" ]
+                            , Query.find [ Selector.id "main-content" ] >> Query.hasNot [ Selector.tag "img" ]
+                            ]
+            , test "blocks external <img> tags in Thumbnail mode when ConsentRejected and offers re-enabling" <|
+                \_ ->
+                    let
+                        itemWithImage : AppItem
+                        itemWithImage =
+                            { itemTitle = "Flickr photo"
+                            , itemLink = "https://flickr.com/photos/123"
+                            , itemDate = Just "2026-01-10"
+                            , itemDescSnippet = Nothing
+                            , itemThumbnail = Just "https://live.staticflickr.com/test.jpg"
+                            , itemSourceTitle = "Flickr"
+                            , itemSourceLink = Nothing
+                            , itemType = Image
+                            , itemGroup = "fi"
+                            }
+
+                        model : ViewModel
+                        model =
+                            { items = [ itemWithImage ]
+                            , generatedAt = "2026-01-10"
+                            , selectedFeedTypes = [ Image ]
+                            , searchText = ""
+                            , viewMode = Types.Thumbnail
+                            , visibleGroups =
+                                [ { monthLabel = "tammikuu 2026"
+                                  , monthId = "m-2026-01"
+                                  , items = [ itemWithImage ]
+                                  }
+                                ]
+                            , isSidebarVisible = False
+                            , searchIndex = RemoteData.NotAsked
+                            , searchedIds = []
+                            , scrollY = 0
+                            , lang = Fi
+                            , site = TestSite.site Fi
+                            , contactEmail = "toimisto@example.org"
+                            , currentGroup = "fi"
+                            , imageConsent = ConsentRejected
+                            }
+                    in
+                    View.view model
+                        |> Query.fromHtml
+                        |> Expect.all
+                            [ Query.hasNot [ Selector.text "Evästeasetukset" ]
+                            , Query.find [ Selector.id "main-content" ] >> Query.hasNot [ Selector.tag "img" ]
+                            , Query.has [ Selector.text "Salli ulkoiset kuvat" ]
+                            ]
+            , test "renders external <img> tags and revoke option once ConsentAccepted" <|
+                \_ ->
+                    let
+                        itemWithImage : AppItem
+                        itemWithImage =
+                            { itemTitle = "Flickr photo"
+                            , itemLink = "https://flickr.com/photos/123"
+                            , itemDate = Just "2026-01-10"
+                            , itemDescSnippet = Nothing
+                            , itemThumbnail = Just "https://live.staticflickr.com/test.jpg"
+                            , itemSourceTitle = "Flickr"
+                            , itemSourceLink = Nothing
+                            , itemType = Image
+                            , itemGroup = "fi"
+                            }
+
+                        model : ViewModel
+                        model =
+                            { items = [ itemWithImage ]
+                            , generatedAt = "2026-01-10"
+                            , selectedFeedTypes = [ Image ]
+                            , searchText = ""
+                            , viewMode = Types.Full
+                            , visibleGroups =
+                                [ { monthLabel = "tammikuu 2026"
+                                  , monthId = "m-2026-01"
+                                  , items = [ itemWithImage ]
+                                  }
+                                ]
+                            , isSidebarVisible = False
+                            , searchIndex = RemoteData.NotAsked
+                            , searchedIds = []
+                            , scrollY = 0
+                            , lang = Fi
+                            , site = TestSite.site Fi
+                            , contactEmail = "toimisto@example.org"
+                            , currentGroup = "fi"
+                            , imageConsent = ConsentAccepted
+                            }
+                    in
+                    View.view model
+                        |> Query.fromHtml
+                        |> Expect.all
+                            [ Query.find [ Selector.id "main-content" ] >> Query.has [ Selector.tag "img", Selector.attribute (Html.Attributes.src "https://live.staticflickr.com/test.jpg") ]
+                            , Query.has [ Selector.text "Peruuta kuvien latauslupa" ]
+                            , Query.hasNot [ Selector.text "Evästeasetukset" ]
+                            ]
             ]
         ]
 
