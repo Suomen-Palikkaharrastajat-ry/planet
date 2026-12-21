@@ -96,15 +96,18 @@ exclude_keywords = ["minecraft"]
 
 [[feeds]]
 # title = "StarDadTV"
+type = "youtube"
 url = "https://www.youtube.com/feeds/videos.xml?channel_id=UC5HxqPbra584U5oq4j-v40w"
 include_keywords= ["lego"]
 
 [[feeds]]
 # title = "Brick Experiment Channel"
+type = "youtube"
 url = "https://www.youtube.com/feeds/videos.xml?channel_id=UClsFdM0HzTdF1JYoraQ0aUw"
 
 [[feeds]]
 # title = "Sloth's Brick Town"
+type = "youtube"
 url = "https://www.youtube.com/feeds/videos.xml?channel_id=UC1123jzSAo1sjMQnrjcJ0fQ"
 
 # en
